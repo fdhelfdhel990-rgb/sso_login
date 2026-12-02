@@ -1,0 +1,300 @@
+\documentclass[12pt,a4paper]{report}
+
+% =========================================================
+% Paket dan pengaturan dokumen
+% =========================================================
+\usepackage[indonesian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{url}
+\usepackage[
+    a4paper,
+    left=4cm,
+    right=3cm,
+    top=3cm,
+    bottom=3cm
+]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\renewcommand{\contentsname}{DAFTAR ISI}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\renewcommand{\bibname}{DAFTAR PUSTAKA}
+\renewcommand{\lstlistingname}{Kode Program}
+
+\titleformat{\chapter}[display]
+    {\normalfont\bfseries\centering\large}
+    {BAB \Roman{chapter}}{0pt}{\large}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+
+\definecolor{codebackground}{RGB}{245,245,245}
+\definecolor{codeborder}{RGB}{210,210,210}
+\lstset{
+    backgroundcolor=\color{codebackground},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codeborder},
+    numbers=left,
+    numberstyle=\tiny,
+    numbersep=8pt,
+    tabsize=4,
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true,
+    captionpos=b
+}
+
+% Jika berkas gambar tidak ditemukan, kotak pengganti akan tetap dicetak.
+% Komentar rekomendasi screenshot ditempatkan dekat gambar yang perlu diganti.
+\newcommand{\screenshot}[3]{%
+\begin{figure}[H]
+    \centering
+    \IfFileExists{gambar/#1}{%
+        \includegraphics[width=0.88\textwidth,height=0.58\textheight,keepaspectratio]{gambar/#1}%
+    }{%
+        \fbox{\parbox[c][3.5cm][c]{0.82\textwidth}{\centering
+            Screenshot belum tersedia\\[0.25cm]
+            #2\\[0.15cm]
+            \texttt{gambar/#1}}}%
+    }
+    \caption{#3}
+\end{figure}%
+}
+
+\begin{document}
+
+% =========================================================
+% Sampul
+% =========================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{1cm}
+{\normalsize LAPORAN PRAKTIKUM}\\[0.3cm]
+{\normalsize PRAKTIKUM PEMROGRAMAN WEB 2}\\[0.3cm]
+{\normalsize LOGIN SSO GOOGLE, EMAIL, NOTIFICATION, DAN QUEUE}
+
+\vspace{1.2cm}
+% REKOMENDASI: tambahkan gambar/lambang-ugm.png jika logo resmi akan disertakan.
+\IfFileExists{gambar/lambang-ugm.png}{%
+    \includegraphics[width=5cm]{gambar/lambang-ugm.png}%
+}{%
+    \fbox{\parbox[c][3cm][c]{5cm}{\centering Lambang Universitas Gadjah Mada}}%
+}
+
+\vspace{1.2cm}
+{\small Disusun oleh:}\\[0.35cm]
+\begin{tabular}{lll}
+Nama           & : & Fadhel Sahila Albab \\
+NIM            & : & 25/568222/SV/27396 \\
+Kelas          & : & PPW2 A2 \\
+Dosen Pengampu & : & Dinar Nugroho Pratomo, S.Kom., M.IM., M.Cs.
+\end{tabular}
+
+\vspace{1.2cm}
+\vfill
+{\normalsize
+PROGRAM STUDI D-IV TEKNOLOGI REKAYASA PERANGKAT LUNAK\\[0.15cm]
+DEPARTEMEN TEKNIK ELEKTRO DAN INFORMATIKA\\[0.15cm]
+SEKOLAH VOKASI\\[0.15cm]
+UNIVERSITAS GADJAH MADA\\[0.15cm]
+YOGYAKARTA\\[0.15cm]
+2026
+}
+\vspace{1cm}
+\end{center}
+\end{titlepage}
+
+\clearpage
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% =========================================================
+% BAB I
+% =========================================================
+\chapter{PENDAHULUAN}
+
+\section{Tujuan Praktikum}
+\begin{enumerate}
+    \item Memahami alur Single Sign-On (SSO) Google dan peran Laravel Socialite pada proses OAuth.
+    \item Menerapkan pembatasan akun kampus pada callback Google dan menghubungkan akun Google dengan data pengguna Laravel.
+    \item Menerapkan Mailable, Notification, dan Queue untuk email selamat datang, pemberitahuan login baru, dan notifikasi pengguna baru.
+    \item Mengelola notifikasi admin serta memeriksa hasil aplikasi melalui pengujian, queue worker, dan Mailpit.
+\end{enumerate}
+
+\section{Dasar Teori}
+\subsection{Single Sign-On dan OAuth}
+Single Sign-On memungkinkan pengguna memakai penyedia identitas, dalam praktikum ini Google, untuk masuk ke aplikasi tanpa aplikasi menerima kata sandi Google. Aplikasi meminta persetujuan pengguna, menerima callback, lalu menggunakan informasi profil yang diberikan penyedia identitas. Laravel Socialite menyediakan alur redirect dan pengambilan profil tersebut. Parameter \texttt{hd} dapat memberi petunjuk domain akun kepada Google, sedangkan keputusan izin akses tetap perlu diperiksa di sisi aplikasi \cite{modul,kode}.
+
+\subsection{Mailable, Notification, dan Queue}
+Mailable mewakili pesan email beserta subjek dan isi. Notification dapat dikirim melalui beberapa saluran, misalnya email dan database. Queue menyimpan pekerjaan untuk diproses worker di latar belakang agar permintaan web tidak menunggu pengiriman email selesai \cite{modul}.
+
+\subsection{Email Markdown}
+Laravel dapat membangun isi Mailable dari template Markdown. Template menggunakan komponen email Laravel, lalu dirender menjadi HTML dan teks. Dibandingkan view HTML yang dirangkai manual, format Markdown membuat struktur pesan dan tombol lebih ringkas untuk dipelihara \cite{modul,kode}.
+
+% =========================================================
+% BAB II
+% =========================================================
+\chapter{HASIL DAN PEMBAHASAN}
+
+\section{Deskripsi Proyek}
+Praktikum diterapkan pada proyek Laravel bernama \texttt{sso\_login}. Proyek memakai Laravel 13.44.1 dan Laravel Socialite 5.33.0. Data pengguna disimpan di SQLite; tabel pengguna memuat identitas Google, avatar, dan peran. Konfigurasi email pengujian memakai SMTP lokal Mailpit dan koneksi antrean database \cite{kode}.
+
+\section{Konfigurasi Login Google}
+Paket Socialite telah tercantum sebagai dependensi Composer. Kredensial Google dibaca melalui \texttt{config/services.php}, sedangkan alamat callback mengikuti \texttt{APP\_URL}. Nilai rahasia tidak dicantumkan di laporan dan harus disimpan hanya pada berkas \texttt{.env} lokal. Google Cloud Console perlu memiliki origin serta redirect URI yang sama persis dengan alamat aplikasi, dan akun penguji perlu didaftarkan jika aplikasi masih berada pada mode pengujian \cite{modul}.
+
+Contoh konfigurasi berikut memakai nilai pengganti, bukan kredensial proyek:
+\begin{lstlisting}[language=Bash,caption=Contoh variabel lingkungan tanpa rahasia]
+APP_URL=http://localhost:8000
+GOOGLE_CLIENT_ID=<client-id-dari-google>
+GOOGLE_CLIENT_SECRET=<secret-disimpan-di-env>
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+
+QUEUE_CONNECTION=database
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=1025
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+\end{lstlisting}
+
+\section{Alur SSO dan Pembatasan Domain}
+Alur aplikasi berjalan sebagai berikut:
+\begin{enumerate}
+    \item Pengguna menekan tombol masuk Google dan diarahkan ke penyedia Google.
+    \item Google mengembalikan pengguna ke route callback yang terdaftar.
+    \item Socialite mengambil profil; aplikasi menolak email yang belum terverifikasi atau tidak berakhiran \texttt{@mail.ugm.ac.id}.
+    \item Aplikasi mencari pengguna menurut \texttt{google\_id} atau email, membuat pengguna baru bila perlu, lalu memperbarui avatar dan identitas Google.
+    \item Laravel melakukan login dan regenerasi session sebelum mengarahkan pengguna ke dashboard.
+\end{enumerate}
+
+Pembatasan domain menggunakan pemeriksaan di callback. Dengan demikian, parameter \texttt{hd} pada redirect tidak diperlakukan sebagai mekanisme keamanan tunggal. Pengguna di luar domain kampus dan email kampus yang belum terverifikasi ditolak oleh aplikasi \cite{kode,tes}.
+
+\begin{lstlisting}[language=PHP,caption=Redirect Google dan petunjuk domain]
+return Socialite::driver('google')
+    ->with(['hd' => 'mail.ugm.ac.id'])
+    ->redirect();
+\end{lstlisting}
+
+\begin{lstlisting}[language=PHP,caption=Inti validasi domain pada callback]
+$email = strtolower((string) $googleUser->getEmail());
+if (! $email || ! str_ends_with($email, '@mail.ugm.ac.id')) {
+    return redirect()->route('login')
+        ->with('error', 'Hanya akun kampus @mail.ugm.ac.id yang boleh login.');
+}
+\end{lstlisting}
+
+\section{Email, Notification, dan Queue}
+Pada login pertama, aplikasi memasukkan email selamat datang ke antrean melalui Job \texttt{KirimEmailSelamatDatang}. Setiap login yang berhasil juga memasukkan \texttt{LoginBaruMail} ke antrean. Pesan login baru memuat waktu dalam zona Asia/Jakarta dan alamat IP dari request. Jika pengguna baru mendaftar, admin menerima \texttt{UserBaruNotification} melalui jalur email dan database. Karena itu, login pertama dapat menghasilkan email selamat datang, email login baru, dan email pemberitahuan pengguna baru untuk admin. Login berikutnya hanya menghasilkan email login baru \cite{kode}.
+
+Email selamat datang menggunakan Mailable \texttt{SelamatDatangMail} dengan template \texttt{emails.selamat-datang}. Email login baru menggunakan template Markdown \texttt{emails.login-baru}. Isi yang sama dapat dirender sebagai HTML dan teks. Pengujian memastikan template selamat datang berhasil dirender serta Mailable login baru dimasukkan ke antrean \cite{kode,tes}.
+
+Contoh berikut menunjukkan bahwa pesan login baru dikirim ke antrean pada setiap callback login berhasil, bukan hanya saat akun dibuat:
+\begin{lstlisting}[language=PHP,caption=Queue email untuk setiap login berhasil]
+Mail::to($user->email)->queue(new LoginBaruMail(
+    $user,
+    now('Asia/Jakarta')->format('d/m/Y H:i:s T'),
+    $request->ip() ?? 'Tidak diketahui',
+));
+\end{lstlisting}
+
+\section{Notifikasi Admin}
+Navbar menampilkan jumlah notifikasi yang belum dibaca dan tombol \textit{Tandai semua dibaca} bagi admin. Dashboard juga menampilkan daftar notifikasi. Aksi tombol menjalankan pembaruan \texttt{read\_at} untuk notifikasi belum dibaca milik pengguna yang sedang login. Pemeriksaan peran dilakukan melalui method \texttt{isAdmin()} pada model pengguna \cite{kode,tes}.
+
+\section{Tahapan Menjalankan Aplikasi}
+Langkah untuk menjalankan praktikum pada mesin lokal adalah:
+\begin{enumerate}
+    \item Pastikan dependensi Composer tersedia. Socialite sudah tercantum di \texttt{composer.json}; bila menyiapkan salinan proyek baru, jalankan \texttt{composer install}.
+    \item Isi \texttt{.env} dengan Client ID, Client Secret, dan callback dari Google Cloud Console. Jangan memasukkan Client Secret ke laporan atau repositori.
+    \item Pastikan Google OAuth Client mendaftarkan origin \texttt{http://localhost:8000} dan URI \texttt{http://localhost:8000/auth/google/callback}; daftarkan email kampus penguji pada daftar test user jika consent screen masih berstatus Testing.
+    \item Pastikan Mailpit aktif pada SMTP port 1025 dan antarmuka web port 8025. Jalankan \texttt{php artisan config:clear} setelah mengubah konfigurasi.
+    \item Jalankan migrasi dan data awal dengan \texttt{php artisan migrate --seed}.
+    \item Jalankan server dengan \texttt{php artisan serve} dan worker dengan \texttt{php artisan queue:work} pada terminal terpisah.
+    \item Buka \texttt{http://localhost:8000}, masuk menggunakan akun kampus terdaftar, lalu periksa antrean dan email di Mailpit.
+\end{enumerate}
+
+\section{Hasil Pengujian}
+Suite pengujian proyek lulus dengan 10 pengujian dan 43 assertion. Delapan pengujian fitur SSO mencakup halaman login, simulasi callback Socialite untuk akun kampus, penolakan domain yang tidak sesuai, penolakan email belum terverifikasi, pembuatan akun tanpa duplikasi, render Mailable Markdown, dan pengelolaan notifikasi admin \cite{tes}.
+
+Pengujian fitur menggunakan Socialite fake sehingga tidak melakukan persetujuan OAuth ke Google secara interaktif. Worker lokal telah memproses Mailable login baru dengan status \texttt{DONE}; Mailpit menangkap contoh email selamat datang dan login baru. Screenshot dashboard di bawah adalah pratinjau lokal dengan akun admin pengembangan, bukan bukti autentikasi Google sungguhan. Mailpit pada tangkapan layar berisi beberapa pesan uji dari pemrosesan berulang \cite{bukti}.
+
+\screenshot{login.png}{Halaman masuk lokal.}{Halaman masuk SSO Login App}
+
+% REKOMENDASI SCREENSHOT: ganti pratinjau ini dengan dashboard setelah login Google
+% sungguhan menggunakan akun @mail.ugm.ac.id yang telah terdaftar sebagai test user.
+\screenshot{dashboard-preview.png}{Dashboard lokal dengan admin pengembangan.}{Dashboard admin pratinjau lokal; belum berasal dari sesi OAuth Google}
+
+\screenshot{queue-work-output.png}{Output worker saat memproses LoginBaruMail.}{Output queue:work}
+
+% REKOMENDASI SCREENSHOT: buka masing-masing email di Mailpit agar isi lengkap,
+% waktu login, dan alamat IP terbaca; gambar berikut hanya memperlihatkan inbox.
+\screenshot{mailpit-inbox.png}{Inbox Mailpit berisi contoh email lokal.}{Email selamat datang dan login baru di Mailpit}
+
+\section{Perbandingan Email HTML dan Markdown}
+Template HTML pada contoh modul menuliskan elemen seperti judul, paragraf, dan tombol secara langsung. Template Markdown pada proyek menuliskan struktur pesan dengan sintaks yang lebih ringkas dan komponen email Laravel. Laravel tetap merender template menjadi email HTML. Keduanya dapat menghasilkan tampilan serupa; Markdown lebih mudah dibaca saat isi email sederhana, sedangkan HTML langsung memberi kontrol penuh atas markup dan gaya. Screenshot inbox hanya menunjukkan subjek dan cuplikan, sehingga untuk membandingkan tampilan isi secara visual, buka kedua pesan satu per satu di Mailpit dan ambil screenshot detailnya \cite{modul,kode}.
+
+% =========================================================
+% BAB III
+% =========================================================
+\chapter{PENUTUP}
+
+\section{Kesimpulan}
+Penerapan pada proyek \texttt{sso\_login} mencakup autentikasi Google melalui Socialite, validasi domain email kampus, email Markdown, pemrosesan antrean, serta notifikasi admin pada dashboard. Pengujian otomatis memverifikasi alur callback menggunakan provider tiruan dan seluruh suite proyek lulus. Mailpit menerima contoh email lokal, sedangkan login Google langsung dengan akun kampus masih perlu dijalankan untuk melengkapi bukti OAuth interaktif.
+
+\section{Saran}
+Sebelum laporan dikumpulkan, lakukan login dari browser menggunakan akun \texttt{@mail.ugm.ac.id} yang sudah disetujui pada Google OAuth consent screen. Ganti gambar dashboard pratinjau dengan dashboard dari sesi tersebut, lalu buka email selamat datang dan email login baru di Mailpit untuk mengambil tangkapan layar isi lengkap. Setelah itu, jalankan kembali \texttt{php artisan queue:work} dan sertakan output pemrosesan yang sesuai dengan login tersebut.
+
+% =========================================================
+% Daftar pustaka: seluruh sumber yang dicantumkan adalah berkas lokal.
+% Tiap entri menyediakan tautan untuk membuka sumber.
+% =========================================================
+\clearpage
+\addcontentsline{toc}{chapter}{DAFTAR PUSTAKA}
+\begin{thebibliography}{4}
+
+\bibitem{modul}
+Pratomo, D. N. (2026).
+\textit{Panduan Praktikum Pemrograman Web Lanjut, Bab XIII: Login SSO Google, Email, Notification \& Queue}, hlm. 75--101.
+Sekolah Vokasi, Universitas Gadjah Mada.
+Sumber lokal: \href{file:///D:/Download/kuliah/PPW2/BAB\%20XIII\%20-%20Login\%20SSO\%20Google,\%20Email,\%20Notification\%20\%20Queue.pdf}{buka modul PDF}.
+
+\bibitem{kode}
+Proyek \texttt{sso\_login}. (2026).
+Kode sumber implementasi autentikasi, email, antrean, dan notifikasi.
+Tautan lokal: \href{run:../app/Http/Controllers/GoogleController.php}{GoogleController.php},
+\href{run:../app/Mail/LoginBaruMail.php}{LoginBaruMail.php},
+\href{run:../app/Mail/SelamatDatangMail.php}{SelamatDatangMail.php}, dan
+\href{run:../resources/views/dashboard.blade.php}{dashboard.blade.php}.
+
+\bibitem{tes}
+Proyek \texttt{sso\_login}. (2026).
+\textit{GoogleLoginTest.php}, pengujian fitur SSO, Mailable, dan notifikasi.
+Tautan lokal: \href{run:../tests/Feature/GoogleLoginTest.php}{buka berkas pengujian}.
+
+\bibitem{bukti}
+Proyek \texttt{sso\_login}. (2026).
+Screenshot lokal halaman login, dashboard pratinjau, output worker, dan inbox Mailpit.
+Tautan lokal: \href{run:gambar/login.png}{login},
+\href{run:gambar/dashboard-preview.png}{dashboard pratinjau},
+\href{run:gambar/queue-work-output.png}{output worker}, dan
+\href{run:gambar/mailpit-inbox.png}{inbox Mailpit}.
+
+\end{thebibliography}
+\end{document}
