@@ -25,3 +25,18 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# AI coding assistant files
+**/AGENTS.md
+**/CLAUDE.md
+**/GEMINI.md
+**/copilot-instructions.md
+**/.agents/
+**/.ai/
+**/.claude/
+**/.codex/
+**/.cursor/
+**/.mcp.json
+/.cursorrules
+/.windsurfrules
+/boost.json
